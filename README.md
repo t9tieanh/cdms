@@ -24,7 +24,7 @@ components fail.
 
 | Part | State |
 | --- | --- |
-| Gradle multi-module skeleton, Dockerfile, Docker Compose, CI | Done |
+| Gradle multi-module skeleton, Dockerfile, Docker Compose | Done |
 | `vietful-emulator`: Products API, faker catalog, change generation, fault injection | Done |
 | `cdms-service`: inbox + change core, polling, webhook, Excel upload | Designed ([design/](design/)), not implemented yet |
 | k6 callback client, spike / concurrency / failure tests | Not started |
@@ -34,6 +34,7 @@ components fail.
 Requirements: Docker with Compose. A JDK is only needed to build outside Docker.
 
 ```bash
+cd impl
 docker compose up -d --build
 ```
 

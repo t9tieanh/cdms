@@ -60,9 +60,9 @@ The webhook and the Excel upload also return a `jobId`, readable through the sam
 
 | Module | Kind | Contains |
 | --- | --- | --- |
-| `services/cdms-service` | Spring Boot app | Poller, webhook, upload, core, read API, Flyway |
-| `services/vietful-emulator` | Spring Boot app, in memory | Products API, Datafaker with a fixed seed, change generation, fault switch |
-| `load-test/` | k6 scripts + SQL | Callback client (steady rate, duplicates, spike), invariant checks; not a Gradle module |
+| `impl/services/cdms-service` | Spring Boot app | Poller, webhook, upload, core, read API, Flyway |
+| `impl/services/vietful-emulator` | Spring Boot app, in memory | Products API, Datafaker with a fixed seed, change generation, fault switch |
+| `impl/load-test/` | k6 scripts + SQL | Callback client (steady rate, duplicates, spike), invariant checks; not a Gradle module |
 
 Each service follows a hexagonal layout: `domain`, `application` (ports and services), `infrastructure` (inbound
 and outbound adapters).
