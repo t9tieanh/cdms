@@ -5,9 +5,13 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 
 import com.cdms.emulator.domain.model.Product;
 import com.cdms.emulator.infrastructure.config.EmulatorProperties;
+
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,7 +32,7 @@ class DatafakerProductGeneratorTest {
     DatafakerProductGenerator generator = generator(42);
     Product product = generator.create(100_001);
 
-    for (int i = 0; i < 200; i++) {
+    for (int round = 0; round < 200; round++) {
       Product modified = generator.modify(product);
 
       assertThat(modified).isNotEqualTo(product);
@@ -40,12 +44,17 @@ class DatafakerProductGeneratorTest {
 
   private static List<Product> catalog(long seed) {
     DatafakerProductGenerator generator = generator(seed);
-    return IntStream.range(0, 50).mapToObj(i -> generator.create(100_001 + i)).toList();
+    return IntStream.range(0, 50).mapToObj(offset -> generator.create(100_001 + offset)).toList();
   }
 
   private static DatafakerProductGenerator generator(long seed) {
+    Resource catalogFile = new ClassPathResource("catalog/products.json");
     EmulatorProperties.AutoMutation off =
         new EmulatorProperties.AutoMutation(false, Duration.ofSeconds(30), 5);
-    return new DatafakerProductGenerator(new EmulatorProperties(seed, 50, off));
+    EmulatorProperties properties = new EmulatorProperties(seed, 50, catalogFile, off);
+
+    ProductCatalog catalog = ProductCatalog.load(catalogFile, JsonMapper.builder().build());
+
+    return new DatafakerProductGenerator(properties, catalog);
   }
 }

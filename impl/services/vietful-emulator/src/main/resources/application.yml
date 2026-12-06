@@ -22,6 +22,7 @@ management:
 emulator:
   seed: ${EMULATOR_SEED:42}
   catalog-size: ${EMULATOR_CATALOG_SIZE:500}
+  catalog-file: ${EMULATOR_CATALOG_FILE:classpath:catalog/products.json}
   auto-mutation:
     enabled: ${EMULATOR_AUTO_MUTATION_ENABLED:true}
     interval: ${EMULATOR_AUTO_MUTATION_INTERVAL:30s}

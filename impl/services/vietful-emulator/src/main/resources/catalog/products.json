@@ -1,0 +1,172 @@
+{
+  "categories": {
+    "MY_PHAM": "Mỹ phẩm",
+    "ME_VA_BE": "Mẹ và bé",
+    "THUC_PHAM": "Thực phẩm",
+    "THOI_TRANG": "Thời trang",
+    "PHU_KIEN_DT": "Phụ kiện điện tử",
+    "GIA_DUNG": "Gia dụng"
+  },
+  "units": {
+    "CAI": "Cái",
+    "HOP": "Hộp",
+    "TUYP": "Tuýp",
+    "GOI": "Gói"
+  },
+  "colors": ["Đen", "Trắng", "Xám", "Xanh navy", "Đỏ đô", "Be", "Hồng pastel", "Bạc"],
+  "origins": ["Việt Nam", "Hàn Quốc", "Nhật Bản", "Thái Lan", "Trung Quốc"],
+  "highlights": ["chính hãng", "phiên bản mới", "dịu nhẹ", "cao cấp", "tiết kiệm", "nhập khẩu", "bán chạy"],
+  "packingNotes": [
+    "Bọc màng co, xếp đứng",
+    "Hàng dễ vỡ, chèn xốp",
+    "Kiểm tra hạn sử dụng trước khi xuất",
+    "Gấp gọn, cho vào túi zip",
+    "Quét serial khi xuất"
+  ],
+  "kinds": [
+    {
+      "categoryCode": "MY_PHAM",
+      "skuPrefix": "SRM",
+      "baseName": "Sữa rửa mặt",
+      "sizes": ["100ml", "150ml"],
+      "unitCode": "TUYP",
+      "basePrice": 129000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": false,
+      "hsCode": "33049930"
+    },
+    {
+      "categoryCode": "MY_PHAM",
+      "skuPrefix": "KCN",
+      "baseName": "Kem chống nắng",
+      "sizes": ["30ml", "50ml"],
+      "unitCode": "TUYP",
+      "basePrice": 189000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": false,
+      "hsCode": "33049930"
+    },
+    {
+      "categoryCode": "MY_PHAM",
+      "skuPrefix": "SON",
+      "baseName": "Son kem lì",
+      "sizes": ["3g", "5g"],
+      "unitCode": "CAI",
+      "basePrice": 159000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": true,
+      "hsCode": "33041000"
+    },
+    {
+      "categoryCode": "ME_VA_BE",
+      "skuPrefix": "TA",
+      "baseName": "Tã quần em bé",
+      "sizes": ["M 60 miếng", "L 54 miếng", "XL 48 miếng"],
+      "unitCode": "GOI",
+      "basePrice": 329000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": false,
+      "hsCode": "96190012"
+    },
+    {
+      "categoryCode": "ME_VA_BE",
+      "skuPrefix": "SUA",
+      "baseName": "Sữa bột công thức",
+      "sizes": ["400g", "900g"],
+      "unitCode": "HOP",
+      "basePrice": 545000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": false,
+      "hsCode": "19011020"
+    },
+    {
+      "categoryCode": "THUC_PHAM",
+      "skuPrefix": "CF",
+      "baseName": "Cà phê rang xay",
+      "sizes": ["250g", "500g"],
+      "unitCode": "GOI",
+      "basePrice": 145000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": false,
+      "hsCode": "09012120"
+    },
+    {
+      "categoryCode": "THUC_PHAM",
+      "skuPrefix": "TRA",
+      "baseName": "Trà ô long",
+      "sizes": ["100g", "200g"],
+      "unitCode": "HOP",
+      "basePrice": 120000,
+      "hasSerial": false,
+      "hasExpiration": true,
+      "hasColor": false,
+      "hsCode": "09022090"
+    },
+    {
+      "categoryCode": "THOI_TRANG",
+      "skuPrefix": "AT",
+      "baseName": "Áo thun cotton",
+      "sizes": ["S", "M", "L", "XL"],
+      "unitCode": "CAI",
+      "basePrice": 159000,
+      "hasSerial": false,
+      "hasExpiration": false,
+      "hasColor": true,
+      "hsCode": "61091010"
+    },
+    {
+      "categoryCode": "THOI_TRANG",
+      "skuPrefix": "QJ",
+      "baseName": "Quần jean ống đứng",
+      "sizes": ["28", "30", "32"],
+      "unitCode": "CAI",
+      "basePrice": 399000,
+      "hasSerial": false,
+      "hasExpiration": false,
+      "hasColor": true,
+      "hsCode": "62034290"
+    },
+    {
+      "categoryCode": "PHU_KIEN_DT",
+      "skuPrefix": "TN",
+      "baseName": "Tai nghe Bluetooth",
+      "sizes": [],
+      "unitCode": "HOP",
+      "basePrice": 790000,
+      "hasSerial": true,
+      "hasExpiration": false,
+      "hasColor": true,
+      "hsCode": "85183020"
+    },
+    {
+      "categoryCode": "PHU_KIEN_DT",
+      "skuPrefix": "SDP",
+      "baseName": "Pin sạc dự phòng",
+      "sizes": ["10000mAh", "20000mAh"],
+      "unitCode": "HOP",
+      "basePrice": 549000,
+      "hasSerial": true,
+      "hasExpiration": false,
+      "hasColor": true,
+      "hsCode": "85076090"
+    },
+    {
+      "categoryCode": "GIA_DUNG",
+      "skuPrefix": "NCD",
+      "baseName": "Nồi chống dính",
+      "sizes": ["20cm", "24cm", "26cm"],
+      "unitCode": "CAI",
+      "basePrice": 459000,
+      "hasSerial": false,
+      "hasExpiration": false,
+      "hasColor": true,
+      "hsCode": "73239310"
+    }
+  ]
+}

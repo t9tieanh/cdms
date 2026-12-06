@@ -5,7 +5,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Random;
 
 import org.springframework.stereotype.Component;
@@ -21,50 +20,22 @@ import net.datafaker.Faker;
 @Component
 public class DatafakerProductGenerator implements ProductGeneratorPort {
 
-  private static final Map<String, String> CATEGORY_NAMES =
-      Map.of(
-          "MY_PHAM", "Mỹ phẩm",
-          "ME_VA_BE", "Mẹ và bé",
-          "THUC_PHAM", "Thực phẩm",
-          "THOI_TRANG", "Thời trang",
-          "PHU_KIEN_DT", "Phụ kiện điện tử",
-          "GIA_DUNG", "Gia dụng");
-  private static final Map<String, String> UNIT_NAMES =
-      Map.of("CAI", "Cái", "HOP", "Hộp", "TUYP", "Tuýp", "GOI", "Gói");
-  private static final List<String> COLORS =
-      List.of("Đen", "Trắng", "Xám", "Xanh navy", "Đỏ đô", "Be", "Hồng pastel", "Bạc");
-  private static final List<String> ORIGINS =
-      List.of("Việt Nam", "Hàn Quốc", "Nhật Bản", "Thái Lan", "Trung Quốc");
-  private static final List<String> HIGHLIGHTS =
-      List.of(
-          "chính hãng",
-          "phiên bản mới",
-          "dịu nhẹ",
-          "cao cấp",
-          "tiết kiệm",
-          "nhập khẩu",
-          "bán chạy");
-  private static final List<String> PACKING_NOTES =
-      List.of(
-          "Bọc màng co, xếp đứng",
-          "Hàng dễ vỡ, chèn xốp",
-          "Kiểm tra hạn sử dụng trước khi xuất",
-          "Gấp gọn, cho vào túi zip",
-          "Quét serial khi xuất");
-
+  private final ProductCatalog catalog;
   private final Faker faker;
 
-  public DatafakerProductGenerator(EmulatorProperties properties) {
+  public DatafakerProductGenerator(EmulatorProperties properties, ProductCatalog catalog) {
+    this.catalog = catalog;
     this.faker = new Faker(Locale.forLanguageTag("vi"), new Random(properties.seed()));
   }
 
   @Override
   public Product create(int productId) {
-    ProductKind kind = any(ProductKind.ALL);
+    ProductKind kind = any(catalog.kinds());
     String distributor = faker.company().name();
     String size = kind.sizes().isEmpty() ? null : any(kind.sizes());
-    String color = kind.hasColor() ? any(COLORS) : null;
-    String name = String.join(" ", nonNull(kind.baseName(), any(HIGHLIGHTS), size));
+    String color = kind.hasColor() ? any(catalog.colors()) : null;
+    String name = String.join(" ", nonNull(kind.baseName(), any(catalog.highlights()), size));
+
     return new Product(
         productId,
         "SP%07d".formatted(productId),
@@ -78,9 +49,11 @@ public class DatafakerProductGenerator implements ProductGeneratorPort {
         "%s, phân phối bởi %s.".formatted(kind.baseName(), distributor),
         true,
         List.of(unit(kind)),
-        List.of(new ProductCategory(kind.categoryCode(), CATEGORY_NAMES.get(kind.categoryCode()))),
-        any(PACKING_NOTES),
-        any(ORIGINS),
+        List.of(
+            new ProductCategory(
+                kind.categoryCode(), catalog.categories().get(kind.categoryCode()))),
+        any(catalog.packingNotes()),
+        any(catalog.origins()),
         kind.hsCode());
   }
 
@@ -101,9 +74,10 @@ public class DatafakerProductGenerator implements ProductGeneratorPort {
 
   private ProductUnit unit(ProductKind kind) {
     BigDecimal sellingPrice = roundThousand(kind.basePrice() * percent(80, 125));
+
     return new ProductUnit(
         kind.unitCode(),
-        UNIT_NAMES.get(kind.unitCode()),
+        catalog.units().get(kind.unitCode()),
         BigDecimal.valueOf(faker.number().numberBetween(4, 40)),
         BigDecimal.valueOf(faker.number().numberBetween(4, 30)),
         BigDecimal.valueOf(faker.number().numberBetween(2, 20)),
@@ -113,62 +87,67 @@ public class DatafakerProductGenerator implements ProductGeneratorPort {
   }
 
   private String nextHighlight(Product current) {
-    String highlight = any(HIGHLIGHTS);
+    String highlight = any(catalog.highlights());
+
     return current.productName().endsWith(highlight) ? highlight + " 2" : highlight;
   }
 
-  private Product withPrice(Product p) {
+  private Product withPrice(Product product) {
     double factor = percent(85, 120);
     List<ProductUnit> units = new ArrayList<>();
-    for (ProductUnit u : p.units()) {
-      BigDecimal selling = roundThousand(u.sellingPrice().doubleValue() * factor);
-      if (selling.compareTo(u.sellingPrice()) == 0) {
-        selling = selling.add(BigDecimal.valueOf(1000));
+
+    for (ProductUnit unit : product.units()) {
+      BigDecimal sellingPrice = roundThousand(unit.sellingPrice().doubleValue() * factor);
+
+      if (sellingPrice.compareTo(unit.sellingPrice()) == 0) {
+        sellingPrice = sellingPrice.add(BigDecimal.valueOf(1000));
       }
 
-      units.add(u.withPrices(roundThousand(selling.doubleValue() * 0.6), selling));
+      units.add(unit.withPrices(roundThousand(sellingPrice.doubleValue() * 0.6), sellingPrice));
     }
 
-    return copy(p, p.productName(), p.description(), p.color(), units);
+    return copy(product, product.productName(), product.description(), product.color(), units);
   }
 
-  private Product withName(Product p, String name) {
-    return copy(p, name, p.description(), p.color(), p.units());
+  private Product withName(Product product, String name) {
+    return copy(product, name, product.description(), product.color(), product.units());
   }
 
-  private Product withDescription(Product p) {
-    String description = p.description() + " " + any(PACKING_NOTES) + ".";
-    return copy(p, p.productName(), description, p.color(), p.units());
+  private Product withDescription(Product product) {
+    String description = product.description() + " " + any(catalog.packingNotes()) + ".";
+
+    return copy(product, product.productName(), description, product.color(), product.units());
   }
 
-  private Product withColor(Product p) {
-    String color = any(COLORS);
-    if (color.equals(p.color())) {
-      return withPrice(p);
+  private Product withColor(Product product) {
+    String color = any(catalog.colors());
+
+    if (color.equals(product.color())) {
+      return withPrice(product);
     }
 
-    return copy(p, p.productName(), p.description(), color, p.units());
+    return copy(product, product.productName(), product.description(), color, product.units());
   }
 
   private static Product copy(
-      Product p, String name, String description, String color, List<ProductUnit> units) {
+      Product product, String name, String description, String color, List<ProductUnit> units) {
     return new Product(
-        p.productId(),
-        p.sku(),
-        p.partnerSku(),
+        product.productId(),
+        product.sku(),
+        product.partnerSku(),
         name,
-        p.assetType(),
-        p.hasSerial(),
-        p.hasExpiration(),
+        product.assetType(),
+        product.hasSerial(),
+        product.hasExpiration(),
         color,
-        p.size(),
+        product.size(),
         description,
-        p.active(),
+        product.active(),
         units,
-        p.categories(),
-        p.packingNote(),
-        p.countryOfOrigin(),
-        p.hsCode());
+        product.categories(),
+        product.packingNote(),
+        product.countryOfOrigin(),
+        product.hsCode());
   }
 
   private <T> T any(List<T> items) {
@@ -186,13 +165,14 @@ public class DatafakerProductGenerator implements ProductGeneratorPort {
   }
 
   private static List<String> nonNull(String... parts) {
-    List<String> out = new ArrayList<>();
+    List<String> presentParts = new ArrayList<>();
+
     for (String part : parts) {
       if (part != null) {
-        out.add(part);
+        presentParts.add(part);
       }
     }
 
-    return out;
+    return presentParts;
   }
 }
