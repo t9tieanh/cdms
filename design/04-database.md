@@ -9,7 +9,7 @@
 | <a id="d-3"></a>D‑3 | `UNIQUE (source, source_event_id)` on `change_event` | Duplicates are stopped at the door ([E3](01-concept.md#e3)) |
 | <a id="d-4"></a>D‑4 | The core runs **one transaction per event**, locked per product with `pg_advisory_xact_lock(1, productId)` | Two workers can never write the same `productId` at once ([E2](01-concept.md#e2), [E3](01-concept.md#e3) under concurrency) |
 | <a id="d-5"></a>D‑5 | Append-only `product_version` + `product_latest` for comparison | History for the demo; comparing with the latest is O(1) |
-| <a id="d-6"></a>D‑6 | Order = `change_event.id`; `product_latest.change_event_id` keeps the id of the event behind the latest | Implements [A‑04](01-concept.md#a-04): the later arrival is the newest |
+| <a id="d-6"></a>D‑6 | Order = `change_event.id`; `product_latest.last_event_id` keeps the highest event id that stored or confirmed the latest content | Implements [A‑04](01-concept.md#a-04): the later arrival is the newest, also after a duplicate |
 | <a id="d-7"></a>D‑7 | Snapshot as `jsonb` + `content_hash char(64)` | Hash to compare, jsonb to read |
 | <a id="d-8"></a>D‑8 | No configuration tables | Configuration through env; the poll schedule lives in the external cron job |
 | <a id="d-9"></a>D‑9 | **One `intake_job` table for every source**; source-specific data in `metadata jsonb` | A new source needs no new table and no migration |

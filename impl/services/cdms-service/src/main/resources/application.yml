@@ -24,3 +24,11 @@ management:
     health:
       probes:
         enabled: true
+
+cdms:
+  core:
+    worker-enabled: ${CDMS_CORE_WORKER_ENABLED:true}
+    worker-threads: ${CDMS_CORE_WORKER_THREADS:8}
+    idle-sleep: ${CDMS_CORE_IDLE_SLEEP:200ms}
+    max-attempts: ${CDMS_CORE_MAX_ATTEMPTS:5}
+    retry-backoff: ${CDMS_CORE_RETRY_BACKOFF:1s}
