@@ -14,6 +14,7 @@ dependencies {
 
   testImplementation(platform(libs.spring.boot.bom))
   testImplementation(libs.bundles.testing)
+  testImplementation(libs.bundles.testcontainers)
   testRuntimeOnly(libs.junit.platform.launcher)
 }
 
