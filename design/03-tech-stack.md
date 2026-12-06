@@ -13,8 +13,8 @@
 | Language / framework | **Java 21**, **Spring Boot 4.1** | LTS, virtual threads; web, actuator and env config built in |
 | Build | **Gradle** multi-module | One command builds the whole repo |
 | Database | **PostgreSQL 17**, **Flyway**, **`JdbcClient`** | Required by the task; advisory locks, `SKIP LOCKED`, `ON CONFLICT`; SQL stays visible in the core |
-| Queue | **Inbox pattern in Postgres** (§2.1) | Durable like the main data; no broker that can die |
-| Poll schedule | **External cron job calling an API** (§2.2) | Several instances never poll twice |
+| Queue | **Inbox pattern in Postgres** ([§2.1](#21-inbox-pattern-in-postgres)) | Durable like the main data; no broker that can die |
+| Poll schedule | **External cron job calling an API** ([§2.2](#22-poll-triggered-by-an-external-cron-job)) | Several instances never poll twice |
 | Fault tolerance | **Resilience4j** | Retry with backoff, circuit breaker |
 | Libraries | **Datafaker**, **fastexcel-reader** | Vietnamese fake data; streaming Excel read |
 | Load test + callback client | **k6** | Spike tests; the same scripts act as the `EmulatingCallbackClient` |
@@ -35,7 +35,7 @@ processed ([critical flows §2](02-critical-flows.md#2-inbox-pattern-stored-in-p
 
 ### 2.2. Poll triggered by an external cron job
 
-CDMS keeps no schedule; it exposes an API that runs one poll.
+CDMS keeps no schedule; it exposes an API that runs one poll ([CF‑1](02-critical-flows.md#cf-1), [FR‑12](01-concept.md#fr-12)).
 
 | Environment | Who calls | Where the schedule lives |
 | --- | --- | --- |
