@@ -10,6 +10,10 @@ spring:
     password: ${DB_PASSWORD:cdms}
   flyway:
     locations: classpath:db/migration
+    default-schema: public
+  mvc:
+    problemdetails:
+      enabled: true
 
 server:
   port: ${SERVER_PORT:8080}
@@ -26,9 +30,28 @@ management:
         enabled: true
 
 cdms:
+  job-api:
+    username: ${CDMS_JOB_API_USERNAME:cdms}
+    password: ${CDMS_JOB_API_PASSWORD:cdms}
   core:
     worker-enabled: ${CDMS_CORE_WORKER_ENABLED:true}
     worker-threads: ${CDMS_CORE_WORKER_THREADS:8}
     idle-sleep: ${CDMS_CORE_IDLE_SLEEP:200ms}
     max-attempts: ${CDMS_CORE_MAX_ATTEMPTS:5}
     retry-backoff: ${CDMS_CORE_RETRY_BACKOFF:1s}
+  poll:
+    enabled: ${CDMS_POLL_ENABLED:true}
+    base-url: ${CDMS_POLL_BASE_URL:http://localhost:8081}
+    page-size: ${CDMS_POLL_PAGE_SIZE:100}
+    max-pages: ${CDMS_POLL_MAX_PAGES:10000}
+    connect-timeout: ${CDMS_POLL_CONNECT_TIMEOUT:2s}
+    read-timeout: ${CDMS_POLL_READ_TIMEOUT:5s}
+    retry:
+      max-attempts: 5
+      initial-backoff: 500ms
+      multiplier: 2
+      max-backoff: 10s
+    circuit-breaker:
+      failure-rate-threshold: 50
+      sliding-window-size: 20
+      open-duration: 30s

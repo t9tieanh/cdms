@@ -29,7 +29,7 @@
 
 | `source` | `external_ref` | `status` | `delivery_count` | `source_event_id` |
 | --- | --- | --- | --- | --- |
-| `POLL` | UUID of the run | `RUNNING` → `SUCCEEDED` / `FAILED` | Always 1 | `<job.id>:<productId>` |
+| `POLL` | UUID of the run | `RUNNING` → `SUCCEEDED` / `FAILED` | Always 1 | `<job.id>:<productId>:<content_hash>` |
 | `WEBHOOK` | Event `id` | `SUCCEEDED` at once, in the same transaction as the inbox | +1 per re-send | `<event.id>:<productId>` |
 | `EXCEL` | SHA-256 of the file | `RECEIVED` → `RUNNING` → `SUCCEEDED` / `FAILED` | +1 per re-upload | `<file_sha256>:<row>` |
 
