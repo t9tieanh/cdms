@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: vietful-emulator
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+emulator:
+  seed: ${EMULATOR_SEED:42}
+  catalog-size: ${EMULATOR_CATALOG_SIZE:500}
+  auto-mutation:
+    enabled: ${EMULATOR_AUTO_MUTATION_ENABLED:true}
+    interval: ${EMULATOR_AUTO_MUTATION_INTERVAL:30s}
+    batch-size: ${EMULATOR_AUTO_MUTATION_BATCH_SIZE:5}

@@ -1,0 +1,67 @@
+name: cdms
+
+services:
+  cdms-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cdms
+      POSTGRES_USER: cdms
+      POSTGRES_PASSWORD: cdms
+    ports:
+      - "5432:5432"
+    volumes:
+      - cdms-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cdms -d cdms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  vietful-emulator:
+    build:
+      context: .
+      args:
+        SERVICE: vietful-emulator
+    environment:
+      SERVER_PORT: 8080
+      EMULATOR_SEED: ${EMULATOR_SEED:-42}
+      EMULATOR_CATALOG_SIZE: ${EMULATOR_CATALOG_SIZE:-500}
+      EMULATOR_AUTO_MUTATION_ENABLED: ${EMULATOR_AUTO_MUTATION_ENABLED:-true}
+      EMULATOR_AUTO_MUTATION_INTERVAL: ${EMULATOR_AUTO_MUTATION_INTERVAL:-30s}
+      EMULATOR_AUTO_MUTATION_BATCH_SIZE: ${EMULATOR_AUTO_MUTATION_BATCH_SIZE:-5}
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  cdms-service:
+    build:
+      context: .
+      args:
+        SERVICE: cdms-service
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://cdms-db:5432/cdms
+      DB_USERNAME: cdms
+      DB_PASSWORD: cdms
+    ports:
+      - "8080:8080"
+    depends_on:
+      cdms-db:
+        condition: service_healthy
+      vietful-emulator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  cdms-db-data:
