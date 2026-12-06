@@ -2,6 +2,7 @@
 .kotlin/
 build/
 out/
+!**/src/**/out/
 bin/
 .idea/
 *.iml
