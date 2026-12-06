@@ -49,6 +49,9 @@ services:
       DB_URL: jdbc:postgresql://cdms-db:5432/cdms
       DB_USERNAME: cdms
       DB_PASSWORD: cdms
+      CDMS_POLL_BASE_URL: http://vietful-emulator:8080
+      CDMS_JOB_API_USERNAME: ${CDMS_JOB_API_USERNAME:-cdms}
+      CDMS_JOB_API_PASSWORD: ${CDMS_JOB_API_PASSWORD:-cdms}
     ports:
       - "8080:8080"
     depends_on:

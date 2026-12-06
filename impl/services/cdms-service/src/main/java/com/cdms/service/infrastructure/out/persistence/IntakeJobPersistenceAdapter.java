@@ -1,5 +1,8 @@
 package com.cdms.service.infrastructure.out.persistence;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -46,14 +49,40 @@ public class IntakeJobPersistenceAdapter implements IntakeJobPort {
   }
 
   @Override
-  public void finish(long jobId, IntakeJob.Status status) {
+  public void finish(long jobId, IntakeJob.Status status, List<String> errors) {
     jdbc.sql(
             """
             UPDATE cdms.intake_job
-            SET status = ?, finished_at = now()
+            SET status = ?, finished_at = now(), errors = errors || to_jsonb(?::text[])
             WHERE id = ?
             """)
-        .params(status.name(), jobId)
+        .params(status.name(), errors.toArray(String[]::new), jobId)
+        .update();
+  }
+
+  @Override
+  public Optional<Long> findRunning(IntakeJob.Source source) {
+    return jdbc.sql(
+            """
+            SELECT id FROM cdms.intake_job
+            WHERE source = ? AND status = 'RUNNING'
+            ORDER BY id DESC
+            LIMIT 1
+            """)
+        .param(source.name())
+        .query(Long.class)
+        .optional();
+  }
+
+  @Override
+  public int failRunning(IntakeJob.Source source, String error) {
+    return jdbc.sql(
+            """
+            UPDATE cdms.intake_job
+            SET status = 'FAILED', finished_at = now(), errors = errors || jsonb_build_array(?::text)
+            WHERE source = ? AND status = 'RUNNING'
+            """)
+        .params(error, source.name())
         .update();
   }
 }
