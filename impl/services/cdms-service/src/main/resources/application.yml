@@ -33,6 +33,10 @@ cdms:
   job-api:
     username: ${CDMS_JOB_API_USERNAME:cdms}
     password: ${CDMS_JOB_API_PASSWORD:cdms}
+  webhook:
+    secret: ${CDMS_WEBHOOK_SECRET:}
+    max-products: ${CDMS_WEBHOOK_MAX_PRODUCTS:100}
+    max-body: ${CDMS_WEBHOOK_MAX_BODY:1MB}
   core:
     worker-enabled: ${CDMS_CORE_WORKER_ENABLED:true}
     worker-threads: ${CDMS_CORE_WORKER_THREADS:8}

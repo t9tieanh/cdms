@@ -1,6 +1,7 @@
 package com.cdms.service.infrastructure.out.persistence;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -9,29 +10,36 @@ import org.springframework.stereotype.Component;
 import com.cdms.service.application.port.out.IntakeJobPort;
 import com.cdms.service.domain.model.IntakeJob;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Component
 public class IntakeJobPersistenceAdapter implements IntakeJobPort {
 
   private final JdbcClient jdbc;
+  private final JsonMapper jsonMapper;
 
-  public IntakeJobPersistenceAdapter(JdbcClient jdbc) {
+  public IntakeJobPersistenceAdapter(JdbcClient jdbc, JsonMapper jsonMapper) {
     this.jdbc = jdbc;
+    this.jsonMapper = jsonMapper;
   }
 
-  // A re-delivered batch (same source and external_ref) reuses its job and counts the delivery.
   @Override
-  public long open(IntakeJob.Source source, String externalRef, IntakeJob.Status status) {
+  public OpenedJob open(
+      IntakeJob.Source source,
+      String externalRef,
+      IntakeJob.Status status,
+      Map<String, Object> metadata) {
     return jdbc.sql(
             """
-            INSERT INTO cdms.intake_job (source, external_ref, status)
-            VALUES (?, ?, ?)
+            INSERT INTO cdms.intake_job (source, external_ref, status, metadata)
+            VALUES (?, ?, ?, ?::jsonb)
             ON CONFLICT (source, external_ref) DO UPDATE SET
               delivery_count = cdms.intake_job.delivery_count + 1,
               last_received_at = now()
-            RETURNING id
+            RETURNING id, delivery_count
             """)
-        .params(source.name(), externalRef, status.name())
-        .query(Long.class)
+        .params(source.name(), externalRef, status.name(), jsonMapper.writeValueAsString(metadata))
+        .query((row, rowNumber) -> new OpenedJob(row.getLong("id"), row.getInt("delivery_count")))
         .single();
   }
 
