@@ -26,7 +26,8 @@ components fail.
 | --- | --- |
 | Gradle multi-module skeleton, Dockerfile, Docker Compose | Done |
 | `vietful-emulator`: Products API, faker catalog, change generation, fault injection | Done |
-| `cdms-service`: inbox + change core, polling, webhook, Excel upload | Designed ([design/](design/)), not implemented yet |
+| `cdms-service`: inbox + change core, scheduled polling | Done |
+| `cdms-service`: webhook, Excel upload | Designed ([design/](design/)), not implemented yet |
 | k6 callback client, spike / concurrency / failure tests | Not started |
 
 ## Run
