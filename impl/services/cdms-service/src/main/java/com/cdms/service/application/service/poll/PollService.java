@@ -47,7 +47,8 @@ public class PollService implements StartPollUseCase, DisposableBean {
       return new PollingDisabled();
     }
 
-    // Try to acquire the poll lock, which is held for the duration of the poll run. If it is already held, then another poll is running and this request is skipped.
+    // Try to acquire the poll lock, which is held for the duration of the poll run. If it is
+    // already held, then another poll is running and this request is skipped.
     Optional<PollLock> lock = pollLock.tryLock();
 
     if (lock.isEmpty()) {
